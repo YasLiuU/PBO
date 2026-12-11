@@ -1,7 +1,5 @@
 # Pertemuan 11 - Exception Handling
 
-# Pertemuan 11 - Exception Handling
-
 ## Soal 1 — Tebak Output (try, catch, finally)
 
 ### Source Code
