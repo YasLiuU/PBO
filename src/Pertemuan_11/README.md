@@ -67,12 +67,42 @@ Setiap kesalahan memiliki jenis exception yang berbeda. Dengan mengetahui jenis 
 
 ## Soal 3 — Cari dan Perbaiki Bug (Debugging)
 
+### Source Code Sebelum Perbaikan
+
+```java
+import java.util.Scanner;
+import java.util.InputMismatchException;
+
+public class Soal3 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        while (true) {
+            try {
+                System.out.print("Masukkan umur: ");
+                int umur = sc.nextInt();
+
+                System.out.println("Umur: " + umur);
+                break;
+
+            } catch (Exception e) {
+                System.out.println("Terjadi error!");
+            } catch (InputMismatchException e) {
+                System.out.println("Harus berupa angka!");
+            }
+        }
+
+        sc.close();
+    }
+}
+```
+
 ### Kesalahan pada Kode
 
-1. Urutan blok catch salah karena `Exception` diletakkan sebelum `InputMismatchException`.
-2. Tidak terdapat perintah `sc.next()` untuk membuang input yang salah sehingga program dapat mengalami perulangan tanpa henti.
+1. Urutan blok catch salah. `Exception` diletakkan sebelum `InputMismatchException`, sehingga catch kedua tidak dapat dijalankan karena sudah ditangani oleh Exception.
+2. Tidak terdapat perintah `sc.next()` untuk membuang input yang salah. Akibatnya, program dapat mengalami perulangan tanpa henti ketika menerima input yang bukan angka.
 
-### Source Code Perbaikan
+### Source Code Setelah Perbaikan
 
 ```java
 import java.util.Scanner;
@@ -104,7 +134,7 @@ public class Soal3 {
 }
 ```
 
-### Output
+### Output Setelah Perbaikan
 
 ```text
 Masukkan umur: abc
@@ -115,9 +145,7 @@ Umur: 20
 
 ### Penjelasan
 
-Perbaikan dilakukan dengan memindahkan `catch (InputMismatchException e)` ke bagian atas sebelum `catch (Exception e)`. Selain itu, ditambahkan `sc.next()` untuk membuang input yang salah agar program dapat meminta input kembali.
-
-Dengan perbaikan tersebut, program akan terus meminta umur sampai pengguna memasukkan angka yang valid.
+Pada kode sebelum perbaikan, terdapat kesalahan urutan catch dan tidak ada perintah untuk membuang input yang salah. Setelah diperbaiki, InputMismatchException diletakkan sebelum Exception dan ditambahkan `sc.next()` untuk membuang input yang tidak sesuai. Dengan demikian, program dapat meminta input kembali sampai pengguna memasukkan angka yang benar.
 
 ---
 
