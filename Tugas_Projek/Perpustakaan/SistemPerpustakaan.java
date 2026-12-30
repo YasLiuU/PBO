@@ -1,7 +1,9 @@
+
 package Tugas_Projek.Perpustakaan;
 
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.util.InputMismatchException;
 
 public class SistemPerpustakaan {
 
@@ -22,54 +24,78 @@ public class SistemPerpustakaan {
         while (true) {
             try {
                 System.out.print(pesan);
-                return Integer.parseInt(input.nextLine());
-            } catch (NumberFormatException e) {
+                int nilai = input.nextInt();
+                input.nextLine();
+                return nilai;
+
+            } catch (InputMismatchException e) {
                 System.out.println("Masukkan angka yang benar!");
+                input.nextLine();
             }
+        }
+    }
+
+    // METHOD: validasi tahun dengan throws
+    static void validasiTahun(int tahun) throws IllegalArgumentException {
+        if (tahun <= 0) {
+            throw new IllegalArgumentException("Tahun terbit tidak valid.");
+        }
+    }
+
+    // METHOD: validasi stok dengan throws
+    static void validasiStok(int stok) throws IllegalArgumentException {
+        if (stok < 0) {
+            throw new IllegalArgumentException("Stok tidak boleh negatif.");
         }
     }
 
     // METHOD: menambahkan buku baru
     static void tambahBuku() {
         System.out.println("\n=== TAMBAH BUKU ===");
-        System.out.println("1. Buku Fiksi");
-        System.out.println("2. Buku Nonfiksi");
 
-        int jenis = angka("Pilih jenis buku: ");
+        try {
+            System.out.println("1. Buku Fiksi");
+            System.out.println("2. Buku Nonfiksi");
 
-        if (jenis != 1 && jenis != 2) {
-            System.out.println("Jenis buku tidak tersedia.");
-            return;
+            int jenis = angka("Pilih jenis buku: ");
+
+            if (jenis != 1 && jenis != 2) {
+                throw new IllegalArgumentException("Jenis buku tidak tersedia.");
+            }
+
+            System.out.print("Judul buku: ");
+            String judul = input.nextLine();
+
+            System.out.print("Nama penulis: ");
+            String penulis = input.nextLine();
+
+            int tahun = angka("Tahun terbit: ");
+            int stok = angka("Jumlah stok: ");
+
+            validasiTahun(tahun);
+            validasiStok(stok);
+
+            // POLYMORPHISM: objek berbeda menggunakan referensi superclass
+            Buku buku;
+
+            if (jenis == 1) {
+                buku = new BukuFiksi(judul, penulis, tahun, stok);
+            } else {
+                buku = new BukuNonFiksi(judul, penulis, tahun, stok);
+            }
+
+            daftarBuku.add(buku);
+            jumlahDipinjam.add(0);
+
+            transaksi++;
+            System.out.println("Buku berhasil ditambahkan!");
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Kesalahan: " + e.getMessage());
+
+        } finally {
+            System.out.println("Proses tambah buku selesai.");
         }
-
-        System.out.print("Judul buku: ");
-        String judul = input.nextLine();
-
-        System.out.print("Nama penulis: ");
-        String penulis = input.nextLine();
-
-        int tahun = angka("Tahun terbit: ");
-        int stok = angka("Jumlah stok: ");
-
-        if (tahun <= 0 || stok < 0) {
-            System.out.println("Tahun atau stok tidak valid.");
-            return;
-        }
-
-        // POLYMORPHISM: objek berbeda menggunakan referensi superclass
-        Buku buku;
-
-        if (jenis == 1) {
-            buku = new BukuFiksi(judul, penulis, tahun, stok);
-        } else {
-            buku = new BukuNonFiksi(judul, penulis, tahun, stok);
-        }
-
-        daftarBuku.add(buku);
-        jumlahDipinjam.add(0);
-
-        transaksi++;
-        System.out.println("Buku berhasil ditambahkan!");
     }
 
     // METHOD: memilih buku berdasarkan nomor
@@ -144,18 +170,24 @@ public class SistemPerpustakaan {
             return;
         }
 
-        int tambahan = angka("Jumlah tambahan stok: ");
+        try {
+            int tambahan = angka("Jumlah tambahan stok: ");
 
-        if (tambahan <= 0) {
-            System.out.println("Jumlah tambahan harus lebih dari 0.");
-            return;
+            if (tambahan <= 0) {
+                throw new IllegalArgumentException(
+                    "Jumlah tambahan harus lebih dari 0."
+                );
+            }
+
+            Buku b = daftarBuku.get(index);
+            b.setStok(b.getStok() + tambahan);
+
+            transaksi++;
+            System.out.println("Stok berhasil ditambahkan.");
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Kesalahan: " + e.getMessage());
         }
-
-        Buku b = daftarBuku.get(index);
-        b.setStok(b.getStok() + tambahan);
-
-        transaksi++;
-        System.out.println("Stok berhasil ditambahkan.");
     }
 
     // METHOD: mengubah data buku
@@ -166,25 +198,28 @@ public class SistemPerpustakaan {
             return;
         }
 
-        Buku b = daftarBuku.get(index);
+        try {
+            System.out.print("Judul baru: ");
+            String judul = input.nextLine();
 
-        System.out.print("Judul baru: ");
-        b.setJudul(input.nextLine());
+            System.out.print("Penulis baru: ");
+            String penulis = input.nextLine();
 
-        System.out.print("Penulis baru: ");
-        b.setPenulis(input.nextLine());
+            int tahun = angka("Tahun terbit baru: ");
 
-        int tahun = angka("Tahun terbit baru: ");
+            validasiTahun(tahun);
 
-        if (tahun <= 0) {
-            System.out.println("Tahun tidak valid.");
-            return;
+            Buku b = daftarBuku.get(index);
+            b.setJudul(judul);
+            b.setPenulis(penulis);
+            b.setTahun(tahun);
+
+            transaksi++;
+            System.out.println("Data buku berhasil diubah.");
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Kesalahan: " + e.getMessage());
         }
-
-        b.setTahun(tahun);
-
-        transaksi++;
-        System.out.println("Data buku berhasil diubah.");
     }
 
     // METHOD: mengembalikan buku
@@ -265,5 +300,6 @@ public class SistemPerpustakaan {
         } while (pilih != 7);
 
         System.out.println("\nTotal transaksi: " + transaksi);
+        input.close();
     }
 }
